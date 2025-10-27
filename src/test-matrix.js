@@ -46,6 +46,9 @@ function FunctionsObject( options = null ){
 	}
 	const FUNCTION_NAME = 'FunctionsObject';
 	const DEFAULT_OPTIONS = {};
+	this.toString = () =>{
+		return `<FunctionsObject />`;
+	};
 	return this;
 }
 FunctionsObject.assertFunctionsObject = function( input_object = null ){	
@@ -292,6 +295,9 @@ export default function TestMatrix( options = null ){
 	} );
 	this.testContext ??= options.testContext;
 	this.addFunction = this._functions.addFunction.bind( this._functions );
+	this.toString = () => {
+		return `<TestMatrix name=${this.name} functions=${this.functions} conditions=${this.conditions} />`;
+	};
 	//this.addCondition = this._conditions.addCondition.bind( this._conditions );
 	return this;
 }
@@ -393,12 +399,13 @@ TestMatrix.assertTestMatrix = function( input_object = null ){
 | --- | --- |
 | 0.0.1 | WIP |
 */
-TestMatrix.isTestMatrix = function( input_object = null ){
+TestMatrix.isTestMatrix = function( input_object = null, logFunction = Bedrock.noop.returnNull ){
 	const FUNCTION_NAME = 'TestMatrix.isTestMatrix';
 	// Variables
 	var _return = false;
 	// Parametre checks
 	// Function
+	logFunction( input_object );
 	try{
 		TestMatrix.assertTestMatrix( input_object );
 		_return = true;
