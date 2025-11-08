@@ -42,10 +42,26 @@ const FILENAME = 'test-matrix.test.js';
 /**## Functions*/
 Test.test( 'TestMatrix:constructor:returns', async function( t ){
 	t.diagnostic( t.name );
-	var test_matrix = TestMatrix( { testContext: t } );
-	test_matrix.addFunction( 'constructor', TestMatrix );
-	test_matrix.addCondition( { name: 'essential', success: true, args: [ { testContext: t, logFunction: t.diagnostic.bind( t ) } ], expected: ( value ) => { return TestMatrix.isTestMatrix( value ) } } );
-
+	var test_matrix;
+	try{
+		test_matrix = TestMatrix( { testContext: t } );
+	} catch( error ){
+		console.error( `TestMatrix#constructor threw an error: ${error}` );
+	}
+	try{
+		test_matrix.addFunction( 'constructor', TestMatrix );
+	} catch(error){
+		return_error = new Error(`test_matrix.addFunction threw an error: ${error}`);
+		console.error( return_error );
+	}
+	try{
+		test_matrix.addCondition( { name: 'essential', success: true, args: [ { testContext: t, logFunction: t.diagnostic.bind( t ) } ], expected: ( value ) => {
+			console.log( `'expected' received: ${value}:${typeof(value)}` );
+			return TestMatrix.isTestMatrix( value );
+		} } );
+	} catch( error ){
+		console.error( `test_matrix.addCondition threw an error: ${error}` );
+	}
 	await test_matrix.run( { t: t, logFunction: t.diagnostic.bind( this ) } );
 } );
 

@@ -34,6 +34,7 @@ Documentation License: [![Creative Commons License](https://i.creativecommons.or
 	//## Standard
 	//## External
 	import Bedrock from 'cno-bedrock';
+	import { isMap } from 'lodash';
 //# Constants
 const FILENAME = 'test-matrix.js';
 //## Errors
@@ -55,7 +56,7 @@ FunctionsObject.assertFunctionsObject = function( input_object = null ){
 	var return_error = null;
 	var errors_array = [];
 	if( input_object == null ){
-		return_error = new Error( `Invalid object value; received obect is null.` );
+		return_error = new Error( `Invalid object value; received object is null.` );
 		throw return_error;
 	}
 	for( const function_key of input_object ){
@@ -82,6 +83,47 @@ FunctionsObject.isFunctionsObject = function( input_object = null ){
 	}
 	return _return;
 }
+/**
+### FunctionsObject.prototype.toString
+> Adds a function to a the FunctionsObject instance.
+
+#### Parametres
+| name | type | description |
+| --- | --- | --- |
+| name | string | The name with which the function will be referred.  |
+| func | function | The actually function to be added to the FunctionsObject  |
+
+#### Throws
+| code | type | condition |
+| --- | --- | --- |
+| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+
+#### History
+| version | change |
+| --- | --- |
+| 0.0.1 | WIP |
+*/
+FunctionsObject.prototype.addFunction = function( name, func ){
+
+	// Constants
+	const FUNCTION_NAME = 'FunctionsObject.prototype.addFunction';
+	// Variables
+	var return_error = null;
+	// Parametre checks
+	if( typeof(name) !== 'string' ){
+		return_error = new TypeError('Param "name" is not of type string.');
+		return_error.code = 'ERR_INVALID_ARG_TYPE';
+		throw return_error;
+	}
+	if( typeof(func) !== 'function' ){
+		return_error = new TypeError('Param "func" is not of type function.');
+		return_error.code = 'ERR_INVALID_ARG_TYPE';
+		throw return_error;
+	}
+	// Function
+	this[name] = func;
+} // FunctionsObject.prototype.addFunction
+
 /**
 ### FunctionsObject.prototype.addFunction
 > Adds a function to a the FunctionsObject instance.
@@ -291,12 +333,20 @@ export default function TestMatrix( options = null ){
 			get(){
 				return this.testContext?.name;
 			}
+		},
+		functionsMap: {
+			value: new Map(),
+			enumerable: true
+		},
+		conditionsMap: {
+			value: new Map(),
+			enumerable: true
 		}
 	} );
 	this.testContext ??= options.testContext;
-	this.addFunction = this._functions.addFunction.bind( this._functions );
+	//this.addFunction = this._functions.addFunction.bind( this._functions );
 	this.toString = () => {
-		return `<TestMatrix name=${this.name} functions=${this.functions} conditions=${this.conditions} />`;
+		return `<TestMatrix name=${this.name} functions=${this.functionsMap.size} conditions=${this.conditionsMap.size} />`;
 	};
 	//this.addCondition = this._conditions.addCondition.bind( this._conditions );
 	return this;
@@ -331,32 +381,51 @@ TestMatrix.assertTestMatrix = function( input_object = null ){
 	// Variables
 	var return_error = null;
 	var errors_array = [];
+	console.log( `input_object: ${input_object} type: ${typeof(input_object)}` );
 	// Parametre checks
 	try{
 		Bedrock.assert.assertStrictlyNotEqual( input_object, null, 'input_object' );
 	} catch(error){
-		errors_array.push( error );
+		return_error = new Error( `input_object failed assertion: ${error.insp()}` );
+		return_error.code = 'ERR_INVALID_ARG_VALUE';
+		errors_array.push( return_error );
 	}
 	// Function
 	try{
 		Bedrock.assert.assertStrictlyNotEqual( input_object.constants, null, 'input_object.constants', 'null', 'object' );
 	} catch(error){
-		errors_array.push( error );
+		return_error = new Error( `input_object.constants failed assertion: ${error.insp()}` );
+		errors_array.push( return_error );
 	}
 	try{
 		Bedrock.assert.assertStrictlyNotEqual( input_object.state, null, 'input_object.state' );
 	} catch(error){
-		errors_array.push( error );
+		return_error = new Error( `input_object.state failed assertion: ${error.insp()}` );
+		errors_array.push( return_error );
 	}
-	try{
+	/*try{
 		FunctionsObject.assertFunctionsObject( input_object._functions );
 	} catch(error){
-		errors_array.push( error );
+		return_error = new Error( `input_object._functions not a FunctionsObject: ${error}` );
+		errors_array.push( return_error );
 	}
 	try{
 		ConditionsObject.assertConditionsObject( input_object._conditions );
 	} catch(error){
-		errors_array.push( error );
+		return_error = new Error( `input_object._conditions not a ConditionsObject: ${error}` );
+		errors_array.push( return_error );
+	}*/
+	try{
+		Bedrock.assert.assertIsMap( input_object.functionsMap );
+	} catch( error ){
+		return_error = new Error( `input_object.functionsMap failed assertion: ${error}` );
+		errors_array.push( return_error );
+	}
+	try{
+		Bedrock.assert.assertIsMap( input_object.conditionsMap );
+	} catch( error ){
+		return_error = new Error( `input_object.conditionsMap failed assertion: ${error}` );
+		errors_array.push( return_error );
 	}
 	// Return
 	if( errors_array.length > 1 ){
@@ -423,6 +492,77 @@ TestMatrix.isTestMatrix = function( input_object = null, logFunction = Bedrock.n
 } // TestMatrix.isTestMatrix
 
 /**
+### TestMatrix.prototype.addFunction
+> Adds a function to the TestMatrix.
+
+#### Parametres
+| name | type | description |
+| --- | --- | --- |
+| input_options | object | Run-time options. \[default: `null`\] |
+
+##### `options` Properties
+| name | type | default | description |
+| --- | --- | --- | --- |
+| name | string | '' | The name by which the new function will be addressed in the TestMatrix. |
+| func | function | `Bedrock.noop.returnNull` | The actual function to add to the TestMAtrix. |
+
+#### Returns
+| type | description |
+| --- | --- |
+| object | The TestMatrix object to allow for dot-chaining. |
+
+#### Throws
+| code | type | condition |
+| --- | --- | --- |
+| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+
+#### History
+| version | change |
+| --- | --- |
+| 0.0.1 | WIP |
+*/
+TestMatrix.prototype.addFunction = function( input_options = null ){
+	const FUNCTION_NAME = 'TestMatrix.prototype.addFunction';
+	const DEFAULT_OPTIONS = {
+		name: '', // The name by which the new condition will be addressed in the TestMatrix.
+		func: Bedrock.noop.returnNull
+	};// Variables
+	var arguments_array = Array.from(arguments);
+	var _return = null;
+	var return_error = null;
+	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
+	// Parametre checks
+	if( typeof(input_options) !== 'object' ){
+		return_error = new TypeError('Param "input_options" is not of type object.');
+		return_error.code = 'ERR_INVALID_ARG_TYPE';
+		throw return_error;
+	}
+
+	// Options
+	var options = Bedrock.deriveOptions.call( this, input_options, DEFAULT_OPTIONS );
+
+	if( options.noop !== true ){
+		// Function
+		if( options.name != '' && typeof(options.name) === typeof('') ){
+			if( typeof(options.func) === 'function' ){
+				this.functionsMap.set( options.name, options.func );
+				_return = this;
+			} else{
+				return_error = new Error('Invalid option property: "func" must be a function');
+				return_error.code = 'ERR_INVALID_ARG_VALUE';
+				throw return_error;
+			}
+		} else{
+			return_error = new Error('Invalid option property: "name" must be a non-empty string.');
+			return_error.code = 'ERR_INVALID_ARG_VALUE';
+			throw return_error;
+		}
+	} // noop
+	// Return
+	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+	return _return;
+} // TestMatrix.prototype.addFunction
+/**
 ### TestMatrix.prototype.addCondition
 > Adds a condition to the TestMatrix.
 
@@ -466,9 +606,6 @@ TestMatrix.isTestMatrix = function( input_object = null, logFunction = Bedrock.n
 TestMatrix.prototype.addCondition = function( input_options = {} ){
 	const FUNCTION_NAME = 'TestMatrix.prototype.addCondition';
 	const DEFAULT_OPTIONS = {
-		noop: false, // Skip primary functionality.
-		noDefaults: false, // Don't apply static default options.
-		noDynamic: false, // Don't apply dynamic default options.
 		name: '', // The name by which the new condition will be addressed in the TestMatrix.
 		condition: null, //
 		skip: false, // Whether to skip this condition at runtime.
@@ -483,7 +620,6 @@ TestMatrix.prototype.addCondition = function( input_options = {} ){
 	var arguments_array = Array.from(arguments);
 	var _return = null;
 	var return_error = null;
-	var options = {};
 	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
 	// Parametre checks
 	if( typeof(input_options) !== 'object' ){
@@ -493,7 +629,24 @@ TestMatrix.prototype.addCondition = function( input_options = {} ){
 	}
 
 	// Options
-	if( input_options.noDefaults !== true ){
+	var options = Bedrock.deriveOptions.call( this, input_options, DEFAULT_OPTIONS, ( input_options ) => {
+		var _return = {};
+		if( input_options.condition == null ){
+			console.log(`${FUNCTION_NAME}: input_options.condition == null`);
+			_return.condition = new Condition( {
+				skip: input_options.skip,
+				debug: input_options.debug,
+				success: input_options.success,
+				promise: input_options.promise,
+				pre: input_options.pre,
+				post: input_options.post,
+				args: input_options.args,
+				expected: input_options.expected
+			} );
+		}
+		return _return;
+	} ); // deriveOptions
+	/*if( input_options.noDefaults !== true ){
 		console.log(`${FUNCTION_NAME}: noDefaults !== true`);
 		if( input_options.noDynamic !== true ){
 			console.log(`${FUNCTION_NAME}: noDynamic !== true`);
@@ -517,12 +670,12 @@ TestMatrix.prototype.addCondition = function( input_options = {} ){
 		} // noDynamic
 	} else{
 		options = Object.assign( {}, input_options );
-	} // noDefaults
+	} // noDefaults*/
 	if( options.noop !== true ){
 		// Function
 		if( options.name != '' && typeof(options.name) === typeof('') ){
 			if( Condition.isCondition( options.condition ) === true ){
-				this._conditions[options.name] = options.condition;
+				this.conditionsMap.set( options.name, options.condition );
 				_return = this;
 			} else{
 				return_error = new Error('Invalid option property: "condition" must be a valid Condition object or `null`');
@@ -616,7 +769,7 @@ TestMatrix.prototype.run = async function( input_options = {} ){
 		// Function
 		for( const function_key of Object.keys( this.functions ) ){
 			var input_function = this.functions[function_key];
-			//console.log( "function key: %s type: %s", function_key, typeof(input_function) );
+			console.log( "function key: %s type: %s", function_key, typeof(input_function) );
 			for( const condition_key of Object.keys( this.conditions ) ){
 				var subtest = {
 					id: `${this.name}:${function_key}:${condition_key}`,
