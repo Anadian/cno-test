@@ -100,6 +100,6 @@
 		"standard-version": "^9.5.0"
 	},
 	"dependencies": {
-		"cno-bedrock": "^0.0.4"
+		"cno-bedrock": "^0.0.5"
 	}
 }

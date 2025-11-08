@@ -34,7 +34,7 @@ Documentation License: [![Creative Commons License](https://i.creativecommons.or
 	//## Standard
 	//## External
 	import Bedrock from 'cno-bedrock';
-	import { isMap } from 'lodash';
+
 //# Constants
 const FILENAME = 'test-matrix.js';
 //## Errors
@@ -646,31 +646,6 @@ TestMatrix.prototype.addCondition = function( input_options = {} ){
 		}
 		return _return;
 	} ); // deriveOptions
-	/*if( input_options.noDefaults !== true ){
-		console.log(`${FUNCTION_NAME}: noDefaults !== true`);
-		if( input_options.noDynamic !== true ){
-			console.log(`${FUNCTION_NAME}: noDynamic !== true`);
-			var dynamic_defaults = {};
-			if( input_options.condition == null ){
-				console.log(`${FUNCTION_NAME}: input_options.condition == null`);
-				dynamic_defaults.condition = new Condition( {
-					skip: input_options.skip,
-					debug: input_options.debug,
-					success: input_options.success,
-					promise: input_options.promise,
-					pre: input_options.pre,
-					post: input_options.post,
-					args: input_options.args,
-					expected: input_options.expected
-				} );
-			}
-			options = Object.assign( {}, DEFAULT_OPTIONS, dynamic_defaults, input_options );
-		} else{
-			options = Object.assign( {}, DEFAULT_OPTIONS, input_options );
-		} // noDynamic
-	} else{
-		options = Object.assign( {}, input_options );
-	} // noDefaults*/
 	if( options.noop !== true ){
 		// Function
 		if( options.name != '' && typeof(options.name) === typeof('') ){
@@ -743,37 +718,16 @@ TestMatrix.prototype.run = async function( input_options = {} ){
 	}
 
 	// Options
-	/*if( input_options.noDefaults !== true ){
-		if( input_options.noDynamic !== true ){
-			var dynamic_defaults = {};
-			if( input_options.logger == null ){
-				if( typeof(input_options.log) === 'function' ){
-					dynamic_defaults.logger = {
-						log: input_options.log
-					};
-				} else{
-					dynamic_defaults.logger = {
-						log: () => {}
-					};
-				}
-			}
-			options = Object.assign( {}, DEFAULT_OPTIONS, dynamic_defaults, input_options );
-		} else{
-			options = Object.assign( {}, DEFAULT_OPTIONS, input_options );
-		} // noDynamic
-	} else{
-		options = Object.assign( {}, input_options );
-	} // noDefaults */
 	options = Bedrock.deriveOptions.call( this, input_options, DEFAULT_OPTIONS ); 
 	if( options.noop !== true ){
 		// Function
-		for( const function_key of Object.keys( this.functions ) ){
-			var input_function = this.functions[function_key];
+		for( const function_key of this.functionsMap.keys() ){
+			var input_function = this.functionsMap.get( function_key );
 			console.log( "function key: %s type: %s", function_key, typeof(input_function) );
-			for( const condition_key of Object.keys( this.conditions ) ){
+			for( const condition_key of this.conditionsMap.keys() ){
 				var subtest = {
 					id: `${this.name}:${function_key}:${condition_key}`,
-					condition: this.conditions[condition_key],
+					condition: this.conditionsMap.get( condition_key ),
 					state: {
 						thisObject: null
 					}

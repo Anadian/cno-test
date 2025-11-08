@@ -6,8 +6,8 @@ settings:
 
 dependencies:
   cno-bedrock:
-    specifier: ^0.0.4
-    version: 0.0.4
+    specifier: ^0.0.5
+    version: 0.0.5
 
 devDependencies:
   c8:
@@ -460,8 +460,8 @@ packages:
       wrap-ansi: 7.0.0
     dev: true
 
-  /cno-bedrock@0.0.4:
-    resolution: {integrity: sha512-SBpQeqTBlgWCErNMRb4E+c6M5BpIyvSqP15NpybyiefPJpoF98GjpYc98ubia5RmFAT6ou36hAMjgrF+WztauA==}
+  /cno-bedrock@0.0.5:
+    resolution: {integrity: sha512-S/RuOe8D+YGvgS9BnToh6WJj6ua3vth16X7OdlVUuVvyXQGp8v25nRqxIXC1SP9zykNvwBAB2Abru2IzBxhpWQ==}
     engines: {node: '>=18'}
     hasBin: true
     dependencies:

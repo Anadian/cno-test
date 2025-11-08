@@ -43,13 +43,14 @@ const FILENAME = 'test-matrix.test.js';
 Test.test( 'TestMatrix:constructor:returns', async function( t ){
 	t.diagnostic( t.name );
 	var test_matrix;
+	var return_error = null;
 	try{
 		test_matrix = TestMatrix( { testContext: t } );
 	} catch( error ){
 		console.error( `TestMatrix#constructor threw an error: ${error}` );
 	}
 	try{
-		test_matrix.addFunction( 'constructor', TestMatrix );
+		test_matrix.addFunction( { name: 'constructor', func: TestMatrix } );
 	} catch(error){
 		return_error = new Error(`test_matrix.addFunction threw an error: ${error}`);
 		console.error( return_error );
