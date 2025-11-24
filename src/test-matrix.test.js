@@ -31,9 +31,10 @@ Documentation License: [![Creative Commons License](https://i.creativecommons.or
 //# Dependencies
 	//## Internal
 	import Test from './lib.js'
-	import TestMatrix from './test-matrix.js';
+	import { TestMatrix, Condition } from './test-matrix.js';
 	//## Standard
 	//## External
+	import Bedrock from 'cno-bedrock';
 //# Constants
 const FILENAME = 'test-matrix.test.js';
 //## Errors
@@ -56,14 +57,51 @@ Test.test( 'TestMatrix:constructor:returns', async function( t ){
 		console.error( return_error );
 	}
 	try{
-		test_matrix.addCondition( { name: 'essential', success: true, args: [ { testContext: t, logFunction: t.diagnostic.bind( t ) } ], expected: ( value ) => {
-			console.log( `'expected' received: ${value}:${typeof(value)}` );
-			return TestMatrix.isTestMatrix( value );
+		test_matrix.addCondition( { name: 'essential', success: true, args: [ { testContext: t } ], expected: ( value ) => {
+			//console.log( `'expected' received: ${value}:${typeof(value)}` );
+			var _return = TestMatrix.isTestMatrix( value );
+			//console.log( `For value=${value} _return=${_return}` );
+			return _return;
 		} } );
 	} catch( error ){
 		console.error( `test_matrix.addCondition threw an error: ${error}` );
 	}
-	await test_matrix.run( { t: t, logFunction: t.diagnostic.bind( this ) } );
+	await test_matrix.run( { t: t } );
+	var tm2 = new TestMatrix( { testContext: t } );
+	tm2.addFunction( { name: 'tm1.addFunction', func: test_matrix.addFunction } );
+	tm2.addCondition( { name: 'invalid:input_options',  args: [ false ], expected: { instanceOf: TypeError, code: 'ERR_INVALID_ARG_TYPE' } } );
+	tm2.addCondition( { name: 'invalid:input_options.name',  args: [ { name: false, func: Bedrock.noop.returnNull } ], expected: { instanceOf: Error, code: 'ERR_INVALID_ARG_VALUE' } } );
+	tm2.addCondition( { name: 'invalid:input_options.func',  args: [ { name: 'yo', func: false } ], expected: { instanceOf: Error, code: 'ERR_INVALID_ARG_VALUE' } } );
+	await tm2.run( { t: t, logFunction: console.log } );
+	var tm3 = new TestMatrix( { testContext: t } );
+	tm3.addFunction( { name: 'tm2.addCondition', func: tm2.addCondition } );
+	tm3.addCondition( { name: 'invalid:input_options', args: [ false ], expected: { instanceOf: TypeError, code: 'ERR_INVALID_ARG_TYPE' } } );
+	tm3.addCondition( { name: 'invalid:input_options.name', args: [ { name: false, condition: new Condition() } ], expected: { instanceOf: Error, code: 'ERR_INVALID_ARG_VALUE' } } );
+	tm3.addCondition( { name: 'invalid:input_options.condition', args: [ { name: 'yo', condition: false } ], expected: { instanceOf: Error, code: 'ERR_INVALID_ARG_VALUE' } } );
+	tm3.run( { t: t, logFunction: console.log } );
+	var tm4 = new TestMatrix( { testContext: t } );
+	var fail_function = () => {
+		throw new Error( 'Generic failure.' );
+	};
+	var skip_condition = Condition( {
+		skip: true,
+		debug: false,
+		success: false,
+		promise: false,
+		args: [],
+		expected: Bedrock.noop.returnTrue
+	} );
+	var fail_condition = new Condition( {
+		debug: true,
+		success: false,
+		args: [],
+		expected: Bedrock.noop.returnTrue
+	} );
+} );
+Test.test( 'TestMatrix:complexConditions', async function( t ){
+	t.diagnostic( t.name );
+	var test_matrix;
+	var return_error = null;
 } );
 
 // test-matrix.test.js EOF

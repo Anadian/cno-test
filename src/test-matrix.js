@@ -270,7 +270,7 @@ ConditionsObject.assertConditionsObject = function( input_object = null, logFunc
 | --- | --- |
 | 0.0.0 | Introduced |
 */
-export default function TestMatrix( options = null ){
+export function TestMatrix( options = null ){
 	if( !new.target ){
 		return new TestMatrix( options );
 	}
@@ -392,13 +392,13 @@ TestMatrix.assertTestMatrix = function( input_object = null ){
 	}
 	// Function
 	try{
-		Bedrock.assert.assertStrictlyNotEqual( input_object.constants, null, 'input_object.constants', 'null', 'object' );
+		Bedrock.assert.assertSameType( input_object.constants, null, 'input_object.constants', 'null', 'object' );
 	} catch(error){
 		return_error = new Error( `input_object.constants failed assertion: ${error.insp()}` );
 		errors_array.push( return_error );
 	}
 	try{
-		Bedrock.assert.assertStrictlyNotEqual( input_object.state, null, 'input_object.state' );
+		Bedrock.assert.assertSameType( input_object.state, null, 'input_object.state' );
 	} catch(error){
 		return_error = new Error( `input_object.state failed assertion: ${error.insp()}` );
 		errors_array.push( return_error );
@@ -468,26 +468,27 @@ TestMatrix.assertTestMatrix = function( input_object = null ){
 | --- | --- |
 | 0.0.1 | WIP |
 */
-TestMatrix.isTestMatrix = function( input_object = null, logFunction = Bedrock.noop.returnNull ){
+TestMatrix.isTestMatrix = function( input_object = null, log_function = Bedrock.noop.returnNull ){
 	const FUNCTION_NAME = 'TestMatrix.isTestMatrix';
 	// Variables
 	var _return = false;
 	// Parametre checks
 	// Function
-	logFunction( input_object );
+	log_function( input_object );
 	try{
 		TestMatrix.assertTestMatrix( input_object );
 		_return = true;
 	} catch(error){
+		log_function( error );
 		if( error instanceof AggregateError ){
 			for( const sub_error of error.errors ){
-				console.log( `${FUNCTION_NAME} caught error: ${sub_error}` );
+				log_function( `${FUNCTION_NAME} caught error: ${sub_error}` );
 			}
 		}
 		_return = false;
 	}
 	// Return
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+	log_function({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
 	return _return;
 } // TestMatrix.isTestMatrix
 
@@ -723,7 +724,7 @@ TestMatrix.prototype.run = async function( input_options = {} ){
 		// Function
 		for( const function_key of this.functionsMap.keys() ){
 			var input_function = this.functionsMap.get( function_key );
-			console.log( "function key: %s type: %s", function_key, typeof(input_function) );
+			options.logFunction( "function key: %s type: %s", function_key, typeof(input_function) );
 			for( const condition_key of this.conditionsMap.keys() ){
 				var subtest = {
 					id: `${this.name}:${function_key}:${condition_key}`,
@@ -738,7 +739,7 @@ TestMatrix.prototype.run = async function( input_options = {} ){
 						subtest.state.thisObject = {
 							logger: { 
 								log: function( message_object ){
-									console.log( "%s: %s: %s: %s", subtest.id, message_object.function, message_object.level, message_object.message );
+									options.logFunction( "%s: %s: %s: %s", subtest.id, message_object.function, message_object.level, message_object.message );
 								}
 							}
 						};
@@ -788,18 +789,18 @@ TestMatrix.prototype.run = async function( input_options = {} ){
 	return _return;
 } // TestMatrix.prototype.run
 
-function Condition( options = null ){
+export function Condition( options = null ){
 	if( !new.target ){
 		return new Condition( options );
 	}
-	this.skip ??= options.skip ?? false;
-	this.debug ??= options.debug ?? false;
-	this.success ??= options.success ?? false;
-	this.promise ??= options.promise ?? false;
-	this.pre ??= options.pre ?? null;
-	this.post ??= options.post ?? null;
-	this.args ??= options.args ?? [];
-	this.expected ??= options.expected ?? null;
+	this.skip ??= options?.skip ?? false;
+	this.debug ??= options?.debug ?? false;
+	this.success ??= options?.success ?? false;
+	this.promise ??= options?.promise ?? false;
+	this.pre ??= options?.pre ?? null;
+	this.post ??= options?.post ?? null;
+	this.args ??= options?.args ?? [];
+	this.expected ??= options?.expected ?? null;
 	// Return
 	return this;
 }
@@ -814,22 +815,30 @@ Condition.assertCondition = function( condition_object = null ){
 	try{ 
 		Bedrock.assert.deepStrictEqual( typeof(condition_object.skip), 'boolean' )
 	} catch( error ){
-		errors_array.push( error );
+		return_error = new Error( `For property "skip" (${condition_object.skip}): caught error: ${error}` );
+		return_error.cause = error;
+		errors_array.push( return_error );
 	}
 	try{ 
 		Bedrock.assert.deepStrictEqual( typeof(condition_object.debug), 'boolean' )
 	} catch( error ){
-		errors_array.push( error );
+		return_error = new Error( `For property "debug" (${condition_object.debug}): caught error: ${error}` );
+		return_error.cause = error;
+		errors_array.push( return_error );
 	}
 	try{ 
 		Bedrock.assert.deepStrictEqual( typeof(condition_object.success), 'boolean' )
 	} catch( error ){
-		errors_array.push( error );
+		return_error = new Error( `For property "success" (${condition_object.success}): caught error: ${error}` );
+		return_error.cause = error;
+		errors_array.push( return_error );
 	}
 	try{ 
 		Bedrock.assert.deepStrictEqual( typeof(condition_object.promise), 'boolean' )
 	} catch( error ){
-		errors_array.push( error );
+		return_error = new Error( `For property "promise" (${condition_object.promise}): caught error: ${error}` );
+		return_error.cause = error;
+		errors_array.push( return_error );
 	}
 	try{
 		Bedrock.assert.assertNullOrFunction( condition_object.pre );
@@ -854,7 +863,7 @@ Condition.assertCondition = function( condition_object = null ){
 		throw return_error;
 	}
 } // Condition.assertCondition
-Condition.isCondition = function( condition_object = null ){
+Condition.isCondition = function( condition_object = null, log_function = Bedrock.noop.returnNull ){
 	const FUNCTION_NAME = "Condition.isCondition";
 	var _return = false;
 	try{
@@ -863,7 +872,7 @@ Condition.isCondition = function( condition_object = null ){
 	} catch( error ){
 		if( error instanceof AggregateError ){
 			for( const sub_error of error.errors ){
-				console.log( `${FUNCTION_NAME} caught error: ${sub_error}` );
+				log_function( `${FUNCTION_NAME} caught error: ${sub_error}` );
 			}
 		}
 		_return = false;
@@ -936,6 +945,9 @@ TestMatrix.create = function( input_options = {} ){
 	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
 	return _return;
 } // TestMatrix.create
+
+const NAMESPACE = {};
+Object.defineProperties( NAMESPACE, {} );
 
 // test-matrix.js EOF
 
