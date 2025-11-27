@@ -95,8 +95,46 @@ Test.test( 'TestMatrix:constructor:returns', async function( t ){
 		debug: true,
 		success: false,
 		args: [],
-		expected: Bedrock.noop.returnTrue
+		expected: ( x ) => { return x; }
 	} );
+	tm4.addFunction( { name: 'FailFunc', func: fail_function } );
+	tm4.addCondition( { name: 'skip_condition', condition: skip_condition } );
+	tm4.addCondition( { name: 'fail_condition', condition: fail_condition } );
+	await tm4.run( { t: t } );
+	var tm5 = new TestMatrix( { testContext: t } );
+	var promise_function = ( x ) => {
+		if( x === true ){
+			return Promise.resolve( true );
+		} else{
+			return Promise.reject( new Error() );
+		}
+	}
+	tm5.addFunction( { name: 'PromiseFunction', func: promise_function } );
+	tm5.addCondition( {
+		name: 'promise_success', 
+		success: true,
+		promise: true,
+		args: [ true ],
+		expected: true
+	} );
+	tm5.addCondition( {
+		name: 'promise_reject', 
+		success: false,
+		promise: true,
+		args: [ false ],
+		expected: { instanceOf: Error }
+	} );
+	await tm5.run( { t: t } );
+	try{
+		TestMatrix.isTestMatrix( false );
+	} catch( error ){
+		console.log( error );
+	}
+	try{
+		await tm5.run( false );
+	} catch( error ){
+		console.log( error );
+	}
 } );
 Test.test( 'TestMatrix:complexConditions', async function( t ){
 	t.diagnostic( t.name );

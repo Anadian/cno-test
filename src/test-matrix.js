@@ -41,209 +41,209 @@ const FILENAME = 'test-matrix.js';
 
 //# Global Variables
 /**## Functions*/
-function FunctionsObject( options = null ){
-	if( !new.target ){
-		return new FunctionsObject( options );
-	}
-	const FUNCTION_NAME = 'FunctionsObject';
-	const DEFAULT_OPTIONS = {};
-	this.toString = () =>{
-		return `<FunctionsObject />`;
-	};
-	return this;
-}
-FunctionsObject.assertFunctionsObject = function( input_object = null ){	
-	var return_error = null;
-	var errors_array = [];
-	if( input_object == null ){
-		return_error = new Error( `Invalid object value; received object is null.` );
-		throw return_error;
-	}
-	for( const function_key of input_object ){
-		if( typeof(input_object[function_key]) !== 'function' ){
-			return_error = new Error( `Invalid property "${function_key}"; all properties must be functions.` );
-			errors_array.push( return_error );
-		}
-	}
-	if( errors_array.length > 1 ){
-		return_error = new AggregateError( errors_array, 'Multiple non-function properties found.' );
-		throw return_error;
-	} else if( errors_array.length === 1 ){
-		return_error = errors_array[0];
-		throw return_error;
-	}
-}
-FunctionsObject.isFunctionsObject = function( input_object = null ){
-	var _return = false;
-	try{
-		FunctionsObject.assertFunctionsObject( input_object );
-		_return = true;
-	} catch( error ){
-		_return = false;
-	}
-	return _return;
-}
-/**
-### FunctionsObject.prototype.toString
-> Adds a function to a the FunctionsObject instance.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| name | string | The name with which the function will be referred.  |
-| func | function | The actually function to be added to the FunctionsObject  |
-
-#### Throws
-| code | type | condition |
-| --- | --- | --- |
-| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-FunctionsObject.prototype.addFunction = function( name, func ){
-
-	// Constants
-	const FUNCTION_NAME = 'FunctionsObject.prototype.addFunction';
-	// Variables
-	var return_error = null;
-	// Parametre checks
-	if( typeof(name) !== 'string' ){
-		return_error = new TypeError('Param "name" is not of type string.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-	if( typeof(func) !== 'function' ){
-		return_error = new TypeError('Param "func" is not of type function.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-	// Function
-	this[name] = func;
-} // FunctionsObject.prototype.addFunction
-
-/**
-### FunctionsObject.prototype.addFunction
-> Adds a function to a the FunctionsObject instance.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| name | string | The name with which the function will be referred.  |
-| func | function | The actually function to be added to the FunctionsObject  |
-
-#### Throws
-| code | type | condition |
-| --- | --- | --- |
-| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-FunctionsObject.prototype.addFunction = function( name, func ){
-
-	// Constants
-	const FUNCTION_NAME = 'FunctionsObject.prototype.addFunction';
-	// Variables
-	var return_error = null;
-	// Parametre checks
-	if( typeof(name) !== 'string' ){
-		return_error = new TypeError('Param "name" is not of type string.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-	if( typeof(func) !== 'function' ){
-		return_error = new TypeError('Param "func" is not of type function.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-	// Function
-	this[name] = func;
-} // FunctionsObject.prototype.addFunction
-
-/**
-### ConditionsObject
-> A object containing definitions for multiple conditions and subtest in a test matrix.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| input_options | object | Run-time options. \[default: {}\] |
-
-##### `options` Properties
-| name | type | default | description |
-| --- | --- | --- | --- |
-| noop | boolean | false | Skip primary functionality. |
-
-#### Returns
-| type | description |
-| --- | --- |
-| ConditionsObject | Returns the new instance of ConditionsObject. |
-
-#### Throws
-| code | type | condition |
-| --- | --- | --- |
-| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-function ConditionsObject( input_options = {} ){
-	if( !new.target ){
-		return new ConditionsObject(input_options, );
-	}
-	// Constants
-	const FUNCTION_NAME = 'ConditionsObject';
-	const DEFAULT_OPTIONS = {
-		noop: false, // Skip primary functionality.
-	};// Variables
-	var _return = null;
-	var return_error = null;
-		// Private Properties
-	
-	// Public Properties
-	Object.defineProperties( this, {
-	} );
-	// Parametre checks
-	if( typeof(input_options) !== 'object' ){
-		return_error = new TypeError('Param "input_options" is not of type object.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-
-	// Options
-	var { options, log_function, validation_function } = Bedrock.deriveOptions.call( this, input_options, DEFAULT_OPTIONS );
-	// Function
-	// Return
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
-	return _return;
-} // ConditionsObject
-ConditionsObject.assertConditionsObject = function( input_object = null, logFunction = Bedrock.noop.returnNull ){
-	const FUNCTION_NAME = 'ConditionsObject.assertConditionsObject';
-	var errors_array = [];
-	for( const key of Object.keys( input_object ) ){
-		try{
-			Condition.assertCondition( input_object[key] );
-		} catch( error ){
-			logFunction( `For condition ${key}: caught error: ${error}` );
-			errors_array.push( error );
-		}
-	}
-	// Return
-	if( errors_array.length > 1 ){
-		return_error = new AggregateError( errors_array );
-		throw return_error;
-	} else if( errors_array.length === 1 ){
-		return_error = errors_array[0];
-		throw return_error;
-	}
-}
+//function FunctionsObject( options = null ){
+//	if( !new.target ){
+//		return new FunctionsObject( options );
+//	}
+//	const FUNCTION_NAME = 'FunctionsObject';
+//	const DEFAULT_OPTIONS = {};
+//	this.toString = () =>{
+//		return `<FunctionsObject />`;
+//	};
+//	return this;
+//}
+//FunctionsObject.assertFunctionsObject = function( input_object = null ){	
+//	var return_error = null;
+//	var errors_array = [];
+//	if( input_object == null ){
+//		return_error = new Error( `Invalid object value; received object is null.` );
+//		throw return_error;
+//	}
+//	for( const function_key of input_object ){
+//		if( typeof(input_object[function_key]) !== 'function' ){
+//			return_error = new Error( `Invalid property "${function_key}"; all properties must be functions.` );
+//			errors_array.push( return_error );
+//		}
+//	}
+//	if( errors_array.length > 1 ){
+//		return_error = new AggregateError( errors_array, 'Multiple non-function properties found.' );
+//		throw return_error;
+//	} else if( errors_array.length === 1 ){
+//		return_error = errors_array[0];
+//		throw return_error;
+//	}
+//}
+//FunctionsObject.isFunctionsObject = function( input_object = null ){
+//	var _return = false;
+//	try{
+//		FunctionsObject.assertFunctionsObject( input_object );
+//		_return = true;
+//	} catch( error ){
+//		_return = false;
+//	}
+//	return _return;
+//}
+///**
+//### FunctionsObject.prototype.toString
+//> Adds a function to a the FunctionsObject instance.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| name | string | The name with which the function will be referred.  |
+//| func | function | The actually function to be added to the FunctionsObject  |
+//
+//#### Throws
+//| code | type | condition |
+//| --- | --- | --- |
+//| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//FunctionsObject.prototype.addFunction = function( name, func ){
+//
+//	// Constants
+//	const FUNCTION_NAME = 'FunctionsObject.prototype.addFunction';
+//	// Variables
+//	var return_error = null;
+//	// Parametre checks
+//	if( typeof(name) !== 'string' ){
+//		return_error = new TypeError('Param "name" is not of type string.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//	if( typeof(func) !== 'function' ){
+//		return_error = new TypeError('Param "func" is not of type function.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//	// Function
+//	this[name] = func;
+//} // FunctionsObject.prototype.addFunction
+//
+///**
+//### FunctionsObject.prototype.addFunction
+//> Adds a function to a the FunctionsObject instance.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| name | string | The name with which the function will be referred.  |
+//| func | function | The actually function to be added to the FunctionsObject  |
+//
+//#### Throws
+//| code | type | condition |
+//| --- | --- | --- |
+//| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//FunctionsObject.prototype.addFunction = function( name, func ){
+//
+//	// Constants
+//	const FUNCTION_NAME = 'FunctionsObject.prototype.addFunction';
+//	// Variables
+//	var return_error = null;
+//	// Parametre checks
+//	if( typeof(name) !== 'string' ){
+//		return_error = new TypeError('Param "name" is not of type string.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//	if( typeof(func) !== 'function' ){
+//		return_error = new TypeError('Param "func" is not of type function.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//	// Function
+//	this[name] = func;
+//} // FunctionsObject.prototype.addFunction
+//
+///**
+//### ConditionsObject
+//> A object containing definitions for multiple conditions and subtest in a test matrix.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| input_options | object | Run-time options. \[default: {}\] |
+//
+//##### `options` Properties
+//| name | type | default | description |
+//| --- | --- | --- | --- |
+//| noop | boolean | false | Skip primary functionality. |
+//
+//#### Returns
+//| type | description |
+//| --- | --- |
+//| ConditionsObject | Returns the new instance of ConditionsObject. |
+//
+//#### Throws
+//| code | type | condition |
+//| --- | --- | --- |
+//| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//function ConditionsObject( input_options = {} ){
+//	if( !new.target ){
+//		return new ConditionsObject(input_options, );
+//	}
+//	// Constants
+//	const FUNCTION_NAME = 'ConditionsObject';
+//	const DEFAULT_OPTIONS = {
+//		noop: false, // Skip primary functionality.
+//	};// Variables
+//	var _return = null;
+//	var return_error = null;
+//		// Private Properties
+//	
+//	// Public Properties
+//	Object.defineProperties( this, {
+//	} );
+//	// Parametre checks
+//	if( typeof(input_options) !== 'object' ){
+//		return_error = new TypeError('Param "input_options" is not of type object.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//
+//	// Options
+//	var { options, log_function, validation_function } = Bedrock.deriveOptions.call( this, input_options, DEFAULT_OPTIONS );
+//	// Function
+//	// Return
+//	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+//	return _return;
+//} // ConditionsObject
+//ConditionsObject.assertConditionsObject = function( input_object = null, logFunction = Bedrock.noop.returnNull ){
+//	const FUNCTION_NAME = 'ConditionsObject.assertConditionsObject';
+//	var errors_array = [];
+//	for( const key of Object.keys( input_object ) ){
+//		try{
+//			Condition.assertCondition( input_object[key] );
+//		} catch( error ){
+//			logFunction( `For condition ${key}: caught error: ${error}` );
+//			errors_array.push( error );
+//		}
+//	}
+//	// Return
+//	if( errors_array.length > 1 ){
+//		return_error = new AggregateError( errors_array );
+//		throw return_error;
+//	} else if( errors_array.length === 1 ){
+//		return_error = errors_array[0];
+//		throw return_error;
+//	}
+//}
 
 /**
 ### TestMatrix
@@ -284,7 +284,7 @@ export function TestMatrix( options = null ){
 	this.constants ??= options?.constants ?? null;
 	this.state ??= options?.state ?? {};
 	Object.defineProperties( this, {
-		_functions: {
+		/*_functions: {
 			writable: true,
 			value: new FunctionsObject()
 		},
@@ -320,7 +320,7 @@ export function TestMatrix( options = null ){
 				}
 				this._conditions = { ...conditions_object };
 			}
-		},
+		},*/
 		testContext: {
 			get(){
 				return this.state?.testContext;
@@ -431,10 +431,10 @@ TestMatrix.assertTestMatrix = function( input_object = null ){
 	if( errors_array.length > 1 ){
 		return_error = new AggregateError( errors_array );
 		throw return_error;
-	} else if( errors_array.length === 1 ){
+	} else if( errors_array.length === 1 ) /* c8 ignore start */{
 		return_error = errors_array[0];
 		throw return_error;
-	}
+	} /* c8 ignore stop */
 } // TestMatrix.assertTestMatrix
 
 /**
