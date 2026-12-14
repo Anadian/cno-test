@@ -946,7 +946,18 @@ TestMatrix.create = function( input_options = {} ){
 	return _return;
 } // TestMatrix.create
 
-const NAMESPACE = {};
+const NAMESPACE = {
+	TestMatrix: {
+		value: TestMatrix,
+		writable: false,
+		enumerable: true
+	},
+	Condition: {
+		value: Condition,
+		writable: false,
+		enumerable: true
+	}
+};
 Object.defineProperties( NAMESPACE, {} );
 
 // test-matrix.js EOF

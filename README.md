@@ -7,6 +7,9 @@
 [![Coverage Status](https://coveralls.io/repos/github/Anadian/cno-test/badge.svg?branch=main)](https://coveralls.io/github/Anadian/cno-test?branch=main)
 [![ci](https://github.com/Anadian/cno-test/actions/workflows/ci.yml/badge.svg)](https://github.com/Anadian/cno-test/actions/workflows/ci.yml)
 
+**Deprecated**: this project has since been fully superseded and obsoleted by [cno-bedrock](https://github.com/Anadian/cno-bedrock).
+
+
 > Micropackage: a simple, ultra-minimal test framework built around Node's builtin test runner.
 # Table of Contents
 - [Background](#Background)
